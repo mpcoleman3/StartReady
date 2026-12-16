@@ -4,4 +4,4 @@ Onboarding and credentialing for staffing agencies and HR teams: build a checkli
 
 The whole site is one file, `index.html`. It runs in the browser and saves to each visitor's browser.
 
-Live site (once GitHub Pages is on): https://mpcoleman3.github.io/startready/
+Live site: https://mpcoleman3.github.io/StartReady/
