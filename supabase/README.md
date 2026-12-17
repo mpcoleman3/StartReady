@@ -26,10 +26,20 @@ https://mpcoleman3.github.io/StartReady/ keeps working without it.
 - The activity log can't be edited or faked from the app.
 - Document photos and signed PDFs go in a private storage bucket, under each company's own folder.
 
+## The live project
+
+- Project: **StartReady** (US East), at `https://zmhwtmpnszelhwmxmzwr.supabase.co`
+- Public key for the site: `sb_publishable_NGs-j-K0zZURSra_cZYuwQ_rXJ8F-7R`. It's meant to be public; the
+  security rules in the database decide what each visitor can see. Never put the secret or service key in the site.
+
 ## Setting it up
 
-The setup is one file: `migrations/20261217140000_startready_core.sql`. Run it once on a new Supabase
-project, either through the Supabase connector or by pasting it into the project's SQL Editor.
+Run the files in `migrations/` in order on a new Supabase project, through the Supabase connector or by pasting
+them into the project's SQL Editor. Both are already applied to the live project.
+
+Supabase's security checker lists five functions that can be called from the app. That's on purpose, and each one
+checks permission itself: `create_org` and `create_invite` and `revoke_invite` for signed-in team members, and
+`invite_open` and `invite_add_document` for a new hire's link.
 
 ## Testing it
 
