@@ -32,6 +32,15 @@ https://mpcoleman3.github.io/StartReady/ keeps working without it.
 - Public key for the site: `sb_publishable_NGs-j-K0zZURSra_cZYuwQ_rXJ8F-7R`. It's meant to be public; the
   security rules in the database decide what each visitor can see. Never put the secret or service key in the site.
 
+## Full sensitive numbers
+
+The `secure-values` server function (in `functions/secure-values/`) takes full Social Security, bank and ID
+numbers from a new hire's link or a signed-in team member, encrypts them with AES-256-GCM, and saves only the
+encrypted value plus the last 4 digits. Owners and admins can view a full number through it, and every view is
+written to the activity log. The key comes from the function's `STARTREADY_ENCRYPTION_KEY` secret, which is set
+in the Supabase dashboard and never stored in the database or this repo. If that secret is ever lost, the stored
+numbers can't be opened again, so keep a copy somewhere safe, like a password manager.
+
 ## Setting it up
 
 Run the files in `migrations/` in order on a new Supabase project, through the Supabase connector or by pasting

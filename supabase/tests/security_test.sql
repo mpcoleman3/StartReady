@@ -93,7 +93,17 @@ select pg_temp.ok('Team sees the last 4 digits', (select last4 from public.sensi
 select pg_temp.fails('Team can''t read the encrypted number', 'select ciphertext from public.sensitive_values', 'permission denied');
 select pg_temp.fails('Team can''t write sensitive numbers directly', format('insert into public.sensitive_values (org_id, hire_id, kind, last4, ciphertext) values (%L, %L, %L, %L, %L)', (select v from ids where k = 'orgA'), (select v from ids where k = 'hireA'), 'ssn', '1111', '\x00'), 'permission denied');
 
+-- Only the server function can store full numbers, and a newer number replaces the older one
+select pg_temp.fails('Team can''t call the server-only store step', format('select public.sr_store_sensitive(%L, %L, %L, null, %L)', (select v from ids where k = 'orgA'), (select v from ids where k = 'hireA'), '[]', 'user'), 'permission denied');
+reset role;
+set role service_role;
+select public.sr_store_sensitive((select v::uuid from ids where k = 'orgA'), (select v::uuid from ids where k = 'hireA'), '[{"kind":"ssn","last4":"4321","ciphertext":"01aabbcc"}]', 'aaaaaaaa-0000-0000-0000-000000000001', 'user');
+reset role;
+set role authenticated;
+select pg_temp.ok('A newer number replaces the older one', (select count(*) from public.sensitive_values where kind = 'ssn') = 1 and (select last4 from public.sensitive_values where kind = 'ssn') = '4321');
+
 -- Activity log
+select pg_temp.ok('The log names who stored a number through the server', (select count(*) from public.audit_log where action = 'sensitive_values.update' and actor = 'aaaaaaaa-0000-0000-0000-000000000001') = 1);
 select pg_temp.ok('Owner can read the activity log', (select count(*) from public.audit_log) > 0);
 select pg_temp.ok('The log shows the new hire''s signed form', (select count(*) from public.audit_log where actor_kind = 'new_hire' and action = 'documents.insert') = 1);
 select pg_temp.ok('The log shows who approved', (select count(*) from public.audit_log where action = 'hires.update' and detail ->> 'approved' = 'true' and actor = 'aaaaaaaa-0000-0000-0000-000000000001') = 1);
