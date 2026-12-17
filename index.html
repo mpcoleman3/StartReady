@@ -319,7 +319,7 @@ tr.on td{background:var(--card)}
           <div class="sync" id="sync"></div>
         </aside>
       </div>
-      <div class="pipehd"><h3 style="font-size:clamp(24px,3vw,30px);margin:0">All open files</h3><button type="button" id="hdlAll">Oracle import file for approved hires</button></div>
+      <div class="pipehd"><h3 style="font-size:clamp(24px,3vw,30px);margin:0">All open files</h3><button type="button" id="hdlAll">Import file for approved hires</button></div>
       <div class="scroll"><table class="stack"><thead><tr><th>New hire</th><th>Checklist</th><th>Starts</th><th>Status</th><th>Items to chase</th></tr></thead><tbody id="pipeBody"></tbody></table></div>
     </div>
 
@@ -465,6 +465,13 @@ fieldset.fopts[aria-invalid=true] label{border-color:#d4145a}
 .hdmore input{width:100%}
 .hdh{font-size:19px;margin:22px 0 8px}
 .hdsteps{margin:0;padding-left:22px;line-height:1.55}.hdsteps li{margin-bottom:4px}
+.xccols{display:grid;gap:6px;margin-top:10px}
+.xcrow{display:grid;grid-template-columns:22px minmax(0,.9fr) minmax(0,1.1fr);gap:10px;align-items:center}
+.xcrow input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0}
+.xcrow label{margin:0;font-size:15px;font-weight:500;color:var(--ink)}
+.xcrow input:not([type]){min-height:40px;font-size:15px}
+.xcrow:has(input[type=checkbox]:not(:checked)) input:not([type]){opacity:.5}
+#xOracle .sdgrid,#xCustom .sdgrid{margin-top:16px}
 .hdprev{margin:0;background:color-mix(in srgb,var(--ink) 7%,var(--card));border:1.5px solid var(--line);border-radius:10px;padding:12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;max-height:300px;white-space:pre;color:var(--ink)}
 /* the signed form, laid out like the official one */
 #formDlg{border:0;border-radius:18px;padding:0;width:min(860px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--card);color:var(--ink);box-shadow:0 40px 80px -30px rgba(6,34,46,.7)}
@@ -908,23 +915,37 @@ body.invite>*:not(#invite):not(dialog){display:none!important}
 </section>
 <dialog id="hdlDlg" class="dlg" aria-labelledby="hdTitle">
   <div class="dlgin">
-    <div class="sdhead"><div><p class="lbl">Oracle Fusion Cloud HCM</p><h2 id="hdTitle">Oracle import file</h2></div><button type="button" class="x" id="hdClose" aria-label="Close">×</button></div>
-    <p class="small">A ready-to-upload file in Oracle's HCM Data Loader format. Your HR team uploads it to Oracle themselves, so StartReady never needs access to Oracle. You can put several approved people in one file.</p>
+    <div class="sdhead"><div><p class="lbl">No access to your system needed</p><h2 id="hdTitle">Import file for your system</h2></div><button type="button" class="x" id="hdClose" aria-label="Close">×</button></div>
+    <p class="small">Download a file of approved new hires and import it into your CRM, HR or payroll system yourself. You can put several people in one file.</p>
+    <fieldset class="sysopts"><legend>Which system?</legend>
+      <label data-xf="any"><input type="radio" name="xFmt" value="any"><span><b>Any system (spreadsheet)</b><small></small></span></label><label data-xf="hubspot"><input type="radio" name="xFmt" value="hubspot"><span><b>HubSpot</b><small></small></span></label><label data-xf="salesforce"><input type="radio" name="xFmt" value="salesforce"><span><b>Salesforce</b><small></small></span></label><label data-xf="netsuite"><input type="radio" name="xFmt" value="netsuite"><span><b>Oracle NetSuite</b><small></small></span></label><label data-xf="oracle"><input type="radio" name="xFmt" value="oracle"><span><b>Oracle Fusion Cloud HCM</b><small></small></span></label><label data-xf="custom"><input type="radio" name="xFmt" value="custom"><span><b>Your own format</b><small></small></span></label>
+    </fieldset>
     <fieldset class="hdpeople"><legend>Who goes in the file</legend><div id="hdPeople"></div><p class="small" id="hdWait"></p></fieldset>
-    <div class="sdgrid">
-      <div><label for="hdLe">Legal employer name</label><input id="hdLe" autocomplete="off" placeholder="As it appears in Oracle"></div>
-      <div><label for="hdBu">Business unit</label><input id="hdBu" autocomplete="off" placeholder="As it appears in Oracle"></div>
+    <div id="xOracle">
+      <div class="sdgrid">
+        <div><label for="hdLe">Legal employer name</label><input id="hdLe" autocomplete="off" placeholder="As it appears in Oracle"></div>
+        <div><label for="hdBu">Business unit</label><input id="hdBu" autocomplete="off" placeholder="As it appears in Oracle"></div>
+      </div>
+      <fieldset class="seg"><legend>Add them to Oracle as</legend><label><input type="radio" name="hdMode" value="pend"> Pending workers</label><label><input type="radio" name="hdMode" value="hire"> New hires on their start date</label></fieldset>
+      <p class="small">Pending workers wait in Oracle until HR finishes the hire. New hires become employees on their start date.</p>
+      <details class="hdmore"><summary>Advanced: source system owner</summary><label for="hdOwn">Source system owner</label><input id="hdOwn" autocomplete="off" spellcheck="false"><p class="small">Oracle tags each record with this name. Your Oracle admin adds it once to the HRC_SOURCE_SYSTEM_OWNER lookup before the first upload.</p></details>
+    </div>
+    <div id="xNetsuite" class="sdf"><label for="hdSub">Subsidiary name</label><input id="hdSub" autocomplete="off" placeholder="Only if your NetSuite uses subsidiaries"></div>
+    <div id="xCustom">
+      <div class="sdgrid">
+        <div><label for="xcName">Your system's name</label><input id="xcName" autocomplete="off" placeholder="Like Bullhorn, ADP or Zoho"></div>
+        <div><label for="xcDate">Dates look like</label><select id="xcDate"><option value="us">12/31/2026</option><option value="iso">2026-12-31</option></select></div>
+      </div>
+      <p class="small">Turn on the columns you want, and type each column name exactly as your system's import expects. Your format is saved for next time.</p>
+      <div class="xccols" id="xcCols"></div>
     </div>
     <p class="small hdmiss" id="hdMiss"></p>
-    <fieldset class="seg"><legend>Add them to Oracle as</legend><label><input type="radio" name="hdMode" value="pend"> Pending workers</label><label><input type="radio" name="hdMode" value="hire"> New hires on their start date</label></fieldset>
-    <p class="small">Pending workers wait in Oracle until HR finishes the hire. New hires become employees on their start date.</p>
-    <details class="hdmore"><summary>Advanced: source system owner</summary><label for="hdOwn">Source system owner</label><input id="hdOwn" autocomplete="off" spellcheck="false"><p class="small">Oracle tags each record with this name. Your Oracle admin adds it once to the HRC_SOURCE_SYSTEM_OWNER lookup before the first upload.</p></details>
-    <div class="acts"><button type="button" class="pri" id="hdDown">Download file</button><button type="button" id="hdCopy">Copy file text</button></div>
+    <div class="acts"><button type="button" class="pri" id="hdDown">Download</button><button type="button" id="hdCopy">Copy file text</button></div>
     <p class="small" id="hdNote" aria-live="polite"></p>
-    <h3 class="hdh">How HR uploads it</h3>
-    <ol class="hdsteps"><li>In Oracle, go to <b>My Client Groups</b>, then <b>Data Exchange</b>.</li><li>Choose <b>Import and Load Data</b>, then <b>Import File</b>.</li><li>Pick the .zip file you downloaded and submit it.</li><li>Check the status on the same page. Any rows Oracle rejects show the reason.</li></ol>
-    <p class="small">First time: have your Oracle admin load one file in a test environment. Every company's Oracle is set up a little differently.</p>
-    <h3 class="hdh">What's inside (Worker.dat)</h3>
+    <h3 class="hdh" id="xStepsH">How to import it</h3>
+    <ol class="hdsteps" id="xSteps"></ol>
+    <p class="small">First time: import one test person and check the record before you import a batch.</p>
+    <h3 class="hdh" id="xPrevH">What's inside</h3>
     <pre class="hdprev" id="hdPrev"></pre>
   </div>
 </dialog>
@@ -1861,7 +1882,7 @@ function renderSync(){
   const st=!k?'':s?`<p class="syst ${s.st}"><b>${s.st==='sent'?'Sent':s.st==='ready'?'Prepared':s.st==='sending'?'Sending':'Not sent'}${s.st==='sending'?'':' at '+esc(s.at)}.</b> ${esc(s.msg)}</p>`:`<p class="syst">${f.approved?'Not sent yet.':c.auto?'Sends the moment this file is approved.':'Approve the file, then send it.'}</p>`;
   el.innerHTML=`<h3>Your system</h3><p class="sysw">${k?`Approved files go to <b>${esc(SYS[k].name)}</b>${c.auto?', automatically':''}.`:'Approved files stay here for now. Connect your CRM or HR system and each approved person is added to it.'}</p>${st}
   <div class="acts"><button type="button" id="sysSet">${k?'Change':'Connect your system'}</button>${k&&f.approved?`<button type="button" id="sysSend">${s&&s.st!=='fail'?'Send again':'Send now'}</button>`:''}<button type="button" id="sysView">See what gets sent</button></div>
-  <div class="hdlbox"><p><b>Use Oracle HCM?</b> ${f.approved?f.hdl?`${esc(f.name||'This person')} went into an Oracle import file at ${esc(f.hdl.at)}.`:`Download a file your HR team uploads to Oracle themselves. No access to Oracle needed.`:'Once approved, download a file your HR team uploads to Oracle themselves. No access to Oracle needed.'}</p><button type="button" id="hdlOpen"${f.approved?'':' disabled'}>Oracle import file</button></div>`;
+  <div class="hdlbox"><p><b>Import file</b> ${f.approved&&expOf(f)?`${esc(f.name||'This person')} went into ${esc(xLabel(expOf(f).fmt))} at ${esc(expOf(f).at)}.`:`${f.approved?'Download':'Once approved, download'} this person for HubSpot, Salesforce, NetSuite, Oracle or any system that imports a spreadsheet. No access to their system needed.`}</p><button type="button" id="hdlOpen"${f.approved?'':' disabled'}>Import file for your system</button></div>`;
 }
 // settings dialog
 function sysFields(){
@@ -1953,41 +1974,111 @@ function hdlText(list,c){
   ['Worker','PersonName','PersonEmail','PersonPhone','PersonAddress','WorkRelationship','WorkTerms','Assignment'].forEach(k=>{if(!B[k])return;L.push(`METADATA|${k}|${B[k].head.join('|')}`);B[k].rows.forEach(r=>L.push(`MERGE|${k}|${r.join('|')}`))});
   return L.join('\n')+'\n';
 }
-let HD={sel:new Set()};
+// ---------- import file for any system: spreadsheet, HubSpot, Salesforce, NetSuite, Oracle HCM, or the customer's own format ----------
+const usD=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?`${m[2]}/${m[3]}/${m[1]}`:''};
+const csvCell=(v,guard)=>{let s=String(v??'');if(guard&&/^[=+\-@\t\r]/.test(s))s="'"+s;return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const fmtPhone=(p,plus)=>{const d=digits(p).replace(/^1(?=\d{10}$)/,'');return d.length!==10?String(p||''):plus?'+1'+d:`(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}`};
+const XF={
+  first:['First name',r=>r.person.firstName],mi:['Middle initial',r=>r.person.middleInitial],last:['Last name',r=>r.person.lastName],
+  email:['Email',r=>r.person.email],phone:['Phone',(r,o)=>fmtPhone(r.person.phone,o.plus)],
+  street:['Street address',r=>r.person.address.line1],apt:['Apt or suite',r=>r.person.address.apt],street2:['Street address with apt',r=>[r.person.address.line1,r.person.address.apt?'Apt '+r.person.address.apt.replace(/^apt\.?\s*/i,''):''].filter(Boolean).join(', ')],
+  city:['City',r=>r.person.address.city],state:['State',r=>r.person.address.state],zip:['ZIP code',r=>r.person.address.zip],
+  dob:['Date of birth',(r,o)=>o.d(r.person.dateOfBirth)],
+  job:['Job title',r=>r.job.title],employer:['Employer or client',r=>r.job.employer],wstate:['Work state',r=>r.job.state],
+  start:['Start date',(r,o)=>o.d(r.job.startDate)],approved:['Approved on',(r,o)=>o.d((r.approval.approvedAt||'').slice(0,10))],
+  status:['Checklist status',r=>{const n=r.checklist.length,ok=r.checklist.filter(x=>x.status!=='missing').length;return `${ok} of ${n} items ok`}],
+  docs:['Documents on file',(r,o)=>r.documents.map(d=>`${d.type}${d.state?' ('+d.state+')':''}${d.expires?', expires '+o.d(d.expires):''}`).join('; ')],
+  forms:['Signed forms',(r,o)=>r.forms.map(x=>`${x.form} (signed ${o.d((x.signedAt||'').slice(0,10))})`).join('; ')],
+  srid:['StartReady ID',(r,o)=>o.id],sub:['Subsidiary',(r,o)=>o.sub||''],
+};
+const XORDER=['first','mi','last','email','phone','street','apt','city','state','zip','dob','job','employer','wstate','start','approved','status','docs','forms','srid'];
+const XFMT={
+  any:{name:'Any system (spreadsheet)',short:'spreadsheet',ext:'csv',blurb:'Works with almost any CRM, HR or payroll system that imports a spreadsheet. You match the columns once.',
+    cols:XORDER.map(k=>[k,XF[k][0]]),date:'iso',
+    steps:['In your system, find Import. It is often under Settings, Data or Contacts.','Upload this file.','The first time, match each column to a field in your system. Save the match if your system lets you, so next time is one click.']},
+  hubspot:{name:'HubSpot',short:'HubSpot',ext:'csv',blurb:'Contacts file with HubSpot’s own column names, so the columns match on their own.',plus:1,
+    cols:[['first','First Name'],['last','Last Name'],['email','Email'],['phone','Phone Number'],['street2','Street Address'],['city','City'],['state','State/Region'],['zip','Postal Code'],['job','Job Title'],['employer','Company Name']],date:'us',
+    steps:['In HubSpot, open Import and start an import from a file on your computer.','Choose Contacts and upload this file.','Check the column matches HubSpot suggests, then finish the import.']},
+  salesforce:{name:'Salesforce',short:'Salesforce',ext:'csv',blurb:'Contacts file for the Data Import Wizard, with Salesforce’s field names.',
+    cols:[['first','First Name'],['last','Last Name'],['email','Email'],['phone','Phone'],['street2','Mailing Street'],['city','Mailing City'],['state','Mailing State/Province'],['zip','Mailing Zip/Postal Code'],['job','Title'],['employer','Account Name'],['dob','Birthdate']],date:'us',
+    steps:['In Salesforce Setup, search for Data Import Wizard and launch it.','Choose Accounts and Contacts, then Add new records.','Upload this file, check the field matches, and start the import.']},
+  netsuite:{name:'Oracle NetSuite',short:'NetSuite',ext:'csv',blurb:'Employees file for the CSV Import Assistant, including the hire date and subsidiary.',
+    cols:[['first','First Name'],['mi','Middle Name'],['last','Last Name'],['email','Email'],['phone','Phone'],['job','Job Title'],['start','Hire Date'],['sub','Subsidiary'],['street2','Address 1'],['city','City'],['state','State'],['zip','Zip']],date:'us',
+    steps:['In NetSuite, go to Setup, Import/Export, Import CSV Records.','Choose Employees as the import type and record type, then upload this file.','Check the field matches. If your NetSuite asks for more fields, add them on that step.']},
+  oracle:{name:'Oracle Fusion Cloud HCM',short:'Oracle HCM',ext:'zip',blurb:'A Worker.dat file in Oracle’s HCM Data Loader format, zipped and ready to upload.',
+    steps:['In Oracle, go to My Client Groups, then Data Exchange.','Choose Import and Load Data, then Import File.','Pick the .zip file and submit it. Check the status on the same page; any rows Oracle rejects show the reason.']},
+  custom:{name:'Your own format',short:'your format',ext:'csv',blurb:'Pick the columns and name each one the way your system expects. Saved for next time.',
+    steps:['In your system, find Import and upload this file.','Because the column names match your system, they should line up on their own.']}
+};
+let HD={sel:new Set(),fmt:'any'};
 const approvedFiles=()=>S.files.filter(f=>f.approved&&!evaluate(f).block);
+const expOf=f=>f.exp||(f.hdl?{at:f.hdl.at,fmt:'oracle'}:null);
+const xLabel=fmt=>fmt==='any'?'a spreadsheet import file':`an import file for ${fmt==='custom'?(customCfg().name.trim()||'your own format'):(XFMT[fmt]||XFMT.any).short}`;
+function customCfg(){const c=sysCfg();if(!c.custom)c.custom={name:'',date:'us',cols:XORDER.map(k=>[k,XF[k][0],['first','last','email','phone','street','city','state','zip','job','start'].includes(k)])};return c.custom}
+function xCols(fmt){
+  if(fmt==='custom'){const cc=customCfg();return cc.cols.filter(x=>x[2]).map(x=>[x[0],x[1]||XF[x[0]][0]])}
+  return XFMT[fmt].cols;
+}
+function csvText(list,fmt,c){
+  const F0=XFMT[fmt],cols=xCols(fmt),date=fmt==='custom'?customCfg().date:F0.date;
+  const o={d:date==='us'?usD:(s=>s||''),plus:!!F0.plus,sub:c.sub};
+  const rows=[cols.map(x=>csvCell(x[1],true)).join(',')];
+  list.forEach(f=>{const r=hireRecord(f);o.id=hdlKey(f);rows.push(cols.map(([k])=>csvCell(XF[k][1](r,o),!['phone'].includes(k))).join(','))});
+  return rows.join('\r\n')+'\r\n';
+}
 function openHdl(onlyCur){
   const c=sysCfg(),ap=approvedFiles(),f=cur();
-  HD.sel=new Set(onlyCur&&f.approved?[f.id]:ap.filter(x=>!x.hdl).map(x=>x.id));
+  HD.fmt=c.xfmt&&XFMT[c.xfmt]?c.xfmt:'any';
+  HD.sel=new Set(onlyCur&&f.approved?[f.id]:ap.filter(x=>!expOf(x)).map(x=>x.id));
   if(!HD.sel.size&&f.approved)HD.sel.add(f.id);
-  $('#hdLe').value=c.le||'';$('#hdBu').value=c.bu||'';$('#hdOwn').value=c.sso||'STARTREADY';
+  $('#hdLe').value=c.le||'';$('#hdBu').value=c.bu||'';$('#hdOwn').value=c.sso||'STARTREADY';$('#hdSub').value=c.sub||'';
   document.querySelectorAll('#hdlDlg [name=hdMode]').forEach(r=>r.checked=r.value===(c.hdlMode==='hire'?'hire':'pend'));
+  document.querySelectorAll('#hdlDlg [name=xFmt]').forEach(r=>r.checked=r.value===HD.fmt);
+  const cc=customCfg();$('#xcName').value=cc.name||'';$('#xcDate').value=cc.date||'us';
+  $('#xcCols').innerHTML=cc.cols.map((x,i)=>`<div class="xcrow"><input type="checkbox" id="xcOn${i}" data-xc="${i}" data-k="on"${x[2]?' checked':''}><label for="xcOn${i}">${esc(XF[x[0]][0])}</label><input aria-label="Column name for ${esc(XF[x[0]][0])}" data-xc="${i}" data-k="h" value="${esc(x[1])}" autocomplete="off" spellcheck="false"></div>`).join('');
   $('#hdNote').textContent='';renderHdl();const d=$('#hdlDlg');if(!d.open)d.showModal();
 }
-function hdlCfg(){return {...sysCfg(),le:$('#hdLe').value.trim(),bu:$('#hdBu').value.trim(),sso:$('#hdOwn').value.trim(),hdlMode:document.querySelector('#hdlDlg [name=hdMode]:checked')?.value==='hire'?'hire':'pend'}}
+function hdlCfg(){return {...sysCfg(),le:$('#hdLe').value.trim(),bu:$('#hdBu').value.trim(),sso:$('#hdOwn').value.trim(),sub:$('#hdSub').value.trim(),hdlMode:document.querySelector('#hdlDlg [name=hdMode]:checked')?.value==='hire'?'hire':'pend'}}
 function renderHdl(){
-  const ap=approvedFiles(),waiting=S.files.length-ap.length,c=hdlCfg();
-  $('#hdPeople').innerHTML=ap.length?ap.map(f=>`<label class="chkrow"><input type="checkbox" data-hf="${esc(f.id)}"${HD.sel.has(f.id)?' checked':''}> <span><b>${esc(f.name||'Unnamed')}</b> · ${esc(tmplOf(f).name)} · starts ${esc(F(f.start))}${f.hdl?` <small>Already in a file from ${esc(f.hdl.at)}</small>`:''}</span></label>`).join(''):'<p class="small">No approved files yet. Approve a file on the dashboard, then come back here.</p>';
+  const ap=approvedFiles(),waiting=S.files.length-ap.length,c=hdlCfg(),F0=XFMT[HD.fmt];
+  document.querySelectorAll('#hdlDlg [data-xf]').forEach(l=>l.querySelector('small').textContent=XFMT[l.dataset.xf].blurb);
+  $('#xOracle').hidden=HD.fmt!=='oracle';$('#xNetsuite').hidden=HD.fmt!=='netsuite';$('#xCustom').hidden=HD.fmt!=='custom';
+  $('#hdPeople').innerHTML=ap.length?ap.map(f=>{const e=expOf(f);return `<label class="chkrow"><input type="checkbox" data-hf="${esc(f.id)}"${HD.sel.has(f.id)?' checked':''}> <span><b>${esc(f.name||'Unnamed')}</b> · ${esc(tmplOf(f).name)} · starts ${esc(F(f.start))}${e?` <small>Already in ${esc(xLabel(e.fmt))} from ${esc(e.at)}</small>`:''}</span></label>`}).join(''):'<p class="small">No approved files yet. Approve a file on the dashboard, then come back here.</p>';
   $('#hdWait').textContent=waiting?`${plural(waiting,'file')} not approved yet ${waiting===1?"isn't":"aren't"} listed.`:'';
   const list=ap.filter(f=>HD.sel.has(f.id));
-  $('#hdMiss').textContent=!c.le||!c.bu?'Type your legal employer and business unit exactly as they appear in Oracle. Until then the file uses the employer name from the checklist.':'';
-  $('#hdPrev').textContent=list.length?hdlText(list,c):'Pick at least one person above.';
-  $('#hdDown').disabled=!list.length;$('#hdCopy').disabled=!list.length;
-  $('#hdDown').textContent=list.length>1?`Download file for ${list.length} people`:'Download file';
+  $('#hdMiss').textContent=HD.fmt==='oracle'&&(!c.le||!c.bu)?'Type your legal employer and business unit exactly as they appear in Oracle. Until then the file uses the employer name from the checklist.':HD.fmt==='netsuite'&&!c.sub?'If your NetSuite uses subsidiaries (OneWorld), type the subsidiary name. NetSuite requires it for new employees.':HD.fmt==='custom'&&!xCols('custom').length?'Turn on at least one column.':'';
+  $('#xSteps').innerHTML=F0.steps.map(s=>`<li>${esc(s)}</li>`).join('');
+  $('#xStepsH').textContent=`How to import it into ${HD.fmt==='custom'?(customCfg().name.trim()||'your system'):HD.fmt==='any'?'your system':F0.short}`;
+  $('#xPrevH').textContent=HD.fmt==='oracle'?'What’s inside (Worker.dat)':'What’s inside';
+  const ok=list.length&&(HD.fmt!=='custom'||xCols('custom').length);
+  $('#hdPrev').textContent=!list.length?'Pick at least one person above.':!ok?'Turn on at least one column.':HD.fmt==='oracle'?hdlText(list,c):csvText(list,HD.fmt,c);
+  $('#hdDown').disabled=!ok;$('#hdCopy').disabled=!ok;
+  const what=F0.ext==='zip'?'Oracle file':'spreadsheet';
+  $('#hdDown').textContent=list.length>1?`Download ${what} for ${list.length} people`:`Download ${what}`;
 }
-const hdlSave=()=>{const c=hdlCfg(),s=sysCfg();s.le=c.le;s.bu=c.bu;s.sso=c.sso;s.hdlMode=c.hdlMode;save()};
-$('#hdlDlg').addEventListener('input',e=>{if(e.target.dataset.hf){e.target.checked?HD.sel.add(e.target.dataset.hf):HD.sel.delete(e.target.dataset.hf)}renderHdl()});
-$('#hdlDlg').addEventListener('change',()=>renderHdl());
+const hdlSave=()=>{const c=hdlCfg(),s=sysCfg();s.le=c.le;s.bu=c.bu;s.sso=c.sso;s.sub=c.sub;s.hdlMode=c.hdlMode;s.xfmt=HD.fmt;const cc=customCfg();cc.name=$('#xcName').value.trim();cc.date=$('#xcDate').value;save()};
+$('#hdlDlg').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.hf){t.checked?HD.sel.add(t.dataset.hf):HD.sel.delete(t.dataset.hf)}
+  else if(t.name==='xFmt'){HD.fmt=t.value}
+  else if(t.dataset.xc){const x=customCfg().cols[+t.dataset.xc];if(t.dataset.k==='on')x[2]=t.checked;else x[1]=t.value}
+  else if(t.id==='xcDate'||t.id==='xcName'){const cc=customCfg();cc.date=$('#xcDate').value;cc.name=$('#xcName').value}
+  renderHdl();
+});
+$('#hdlDlg').addEventListener('change',e=>{if(e.target.name==='xFmt'){HD.fmt=e.target.value}renderHdl()});
 $('#hdlAll').addEventListener('click',()=>openHdl(false));
 $('#hdClose').addEventListener('click',()=>{hdlSave();$('#hdlDlg').close()});
 $('#hdCopy').addEventListener('click',e=>{hdlSave();copyText($('#hdPrev').textContent,e.currentTarget,'Copy file text')});
 $('#hdDown').addEventListener('click',()=>{
-  hdlSave();const c=hdlCfg(),list=approvedFiles().filter(f=>HD.sel.has(f.id));if(!list.length)return;
-  const stamp=new Date(),nm=`StartReady-Worker-${iso(stamp).replace(/-/g,'')}-${String(stamp.getHours()).padStart(2,'0')}${String(stamp.getMinutes()).padStart(2,'0')}.zip`;
+  hdlSave();const c=hdlCfg(),list=approvedFiles().filter(f=>HD.sel.has(f.id)),F0=XFMT[HD.fmt];if(!list.length)return;
+  const stamp=new Date(),tag=HD.fmt==='custom'?(customCfg().name.replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'Custom'):{any:'Spreadsheet',hubspot:'HubSpot',salesforce:'Salesforce',netsuite:'NetSuite',oracle:'Oracle-Worker'}[HD.fmt];
+  const nm=`StartReady-${tag}-${iso(stamp).replace(/-/g,'')}-${String(stamp.getHours()).padStart(2,'0')}${String(stamp.getMinutes()).padStart(2,'0')}.${F0.ext}`;
   if(inClaude()){$('#hdNote').textContent='Downloads are blocked in this preview. On the live site this saves '+nm+'. You can copy the file text instead.';return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(zipOne('Worker.dat',hdlText(list,c)));a.download=nm;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
-  const t=now();list.forEach(f=>{f.hdl={at:t,file:nm};f.log=[{t,text:'Added to an Oracle import file'},...(f.log||[])].slice(0,20)});
+  const blob=HD.fmt==='oracle'?zipOne('Worker.dat',hdlText(list,c)):new Blob([csvText(list,HD.fmt,c)],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nm;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+  const t=now();list.forEach(f=>{f.exp={at:t,fmt:HD.fmt,file:nm};f.log=[{t,text:`Added to ${xLabel(HD.fmt)}`},...(f.log||[])].slice(0,20)});
   save();renderHdl();renderSync();
-  $('#hdNote').textContent=`Saved ${nm} with ${(list.length===1?'1 person':list.length+' people')}. Upload it in Oracle with the steps below.`;
+  $('#hdNote').textContent=`Saved ${nm} with ${list.length===1?'1 person':list.length+' people'}. Import it with the steps below.`;
 });
 
 // ---------- checklist builder ----------
