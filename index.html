@@ -319,7 +319,7 @@ tr.on td{background:var(--card)}
           <div class="sync" id="sync"></div>
         </aside>
       </div>
-      <h3 style="font-size:clamp(24px,3vw,30px);margin-top:36px">All open files</h3>
+      <div class="pipehd"><h3 style="font-size:clamp(24px,3vw,30px);margin:0">All open files</h3><button type="button" id="hdlAll">Oracle import file for approved hires</button></div>
       <div class="scroll"><table class="stack"><thead><tr><th>New hire</th><th>Checklist</th><th>Starts</th><th>Status</th><th>Items to chase</th></tr></thead><tbody id="pipeBody"></tbody></table></div>
     </div>
 
@@ -451,6 +451,21 @@ fieldset.fopts[aria-invalid=true] label{border-color:#d4145a}
 .chkrow input{width:22px;height:22px;min-height:22px;flex:none;margin:0}
 .rcbody h4{margin:18px 0 6px;font:600 15px/1.35 Inter,sans-serif;overflow-wrap:anywhere}
 .rcbody pre{margin:0;background:color-mix(in srgb,var(--ink) 7%,var(--card));border:1.5px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;max-height:340px;white-space:pre;color:var(--ink)}
+
+.hdlbox{margin-top:16px;padding:12px 14px;border-radius:12px;background:rgba(223,241,247,.08);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.hdlbox p{margin:0;flex:1 1 220px;font-size:15px;line-height:1.45;color:#dff1f7}
+#ready .hdlbox button:disabled{opacity:.45}
+.pipehd{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:36px}
+.hdpeople{border:0;padding:0;margin:16px 0 0}
+.hdpeople legend{font-size:14px;font-weight:600;color:var(--mute);padding:0;margin-bottom:6px}
+.hdpeople .chkrow{align-items:flex-start;margin-top:4px}.hdpeople .chkrow input{margin-top:2px}
+.hdpeople .chkrow small{display:block;color:var(--mute);font-size:13px}
+.hdmiss{color:var(--pink);font-weight:600}.hdmiss:empty{display:none}
+.hdmore{margin-top:12px}.hdmore summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.hdmore input{width:100%}
+.hdh{font-size:19px;margin:22px 0 8px}
+.hdsteps{margin:0;padding-left:22px;line-height:1.55}.hdsteps li{margin-bottom:4px}
+.hdprev{margin:0;background:color-mix(in srgb,var(--ink) 7%,var(--card));border:1.5px solid var(--line);border-radius:10px;padding:12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;max-height:300px;white-space:pre;color:var(--ink)}
 /* the signed form, laid out like the official one */
 #formDlg{border:0;border-radius:18px;padding:0;width:min(860px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--card);color:var(--ink);box-shadow:0 40px 80px -30px rgba(6,34,46,.7)}
 #formDlg::backdrop{background:rgba(6,34,46,.6)}
@@ -891,6 +906,28 @@ body.invite>*:not(#invite):not(dialog){display:none!important}
     <p style="margin-top:20px"><button type="button" class="pri" id="invHome">Go to StartReady</button></p>
   </div>
 </section>
+<dialog id="hdlDlg" class="dlg" aria-labelledby="hdTitle">
+  <div class="dlgin">
+    <div class="sdhead"><div><p class="lbl">Oracle Fusion Cloud HCM</p><h2 id="hdTitle">Oracle import file</h2></div><button type="button" class="x" id="hdClose" aria-label="Close">×</button></div>
+    <p class="small">A ready-to-upload file in Oracle's HCM Data Loader format. Your HR team uploads it to Oracle themselves, so StartReady never needs access to Oracle. You can put several approved people in one file.</p>
+    <fieldset class="hdpeople"><legend>Who goes in the file</legend><div id="hdPeople"></div><p class="small" id="hdWait"></p></fieldset>
+    <div class="sdgrid">
+      <div><label for="hdLe">Legal employer name</label><input id="hdLe" autocomplete="off" placeholder="As it appears in Oracle"></div>
+      <div><label for="hdBu">Business unit</label><input id="hdBu" autocomplete="off" placeholder="As it appears in Oracle"></div>
+    </div>
+    <p class="small hdmiss" id="hdMiss"></p>
+    <fieldset class="seg"><legend>Add them to Oracle as</legend><label><input type="radio" name="hdMode" value="pend"> Pending workers</label><label><input type="radio" name="hdMode" value="hire"> New hires on their start date</label></fieldset>
+    <p class="small">Pending workers wait in Oracle until HR finishes the hire. New hires become employees on their start date.</p>
+    <details class="hdmore"><summary>Advanced: source system owner</summary><label for="hdOwn">Source system owner</label><input id="hdOwn" autocomplete="off" spellcheck="false"><p class="small">Oracle tags each record with this name. Your Oracle admin adds it once to the HRC_SOURCE_SYSTEM_OWNER lookup before the first upload.</p></details>
+    <div class="acts"><button type="button" class="pri" id="hdDown">Download file</button><button type="button" id="hdCopy">Copy file text</button></div>
+    <p class="small" id="hdNote" aria-live="polite"></p>
+    <h3 class="hdh">How HR uploads it</h3>
+    <ol class="hdsteps"><li>In Oracle, go to <b>My Client Groups</b>, then <b>Data Exchange</b>.</li><li>Choose <b>Import and Load Data</b>, then <b>Import File</b>.</li><li>Pick the .zip file you downloaded and submit it.</li><li>Check the status on the same page. Any rows Oracle rejects show the reason.</li></ol>
+    <p class="small">First time: have your Oracle admin load one file in a test environment. Every company's Oracle is set up a little differently.</p>
+    <h3 class="hdh">What's inside (Worker.dat)</h3>
+    <pre class="hdprev" id="hdPrev"></pre>
+  </div>
+</dialog>
 <dialog id="sysDlg" class="dlg" aria-labelledby="syTitle">
   <div class="dlgin">
     <div class="sdhead"><div><p class="lbl">After approval</p><h2 id="syTitle">Send approved files to your system</h2></div><button type="button" class="x" id="syClose" aria-label="Close">×</button></div>
@@ -1823,7 +1860,8 @@ function renderSync(){
   const f=cur(),c=sysCfg(),k=c.kind,s=f.sync&&f.sync.to===k?f.sync:null;
   const st=!k?'':s?`<p class="syst ${s.st}"><b>${s.st==='sent'?'Sent':s.st==='ready'?'Prepared':s.st==='sending'?'Sending':'Not sent'}${s.st==='sending'?'':' at '+esc(s.at)}.</b> ${esc(s.msg)}</p>`:`<p class="syst">${f.approved?'Not sent yet.':c.auto?'Sends the moment this file is approved.':'Approve the file, then send it.'}</p>`;
   el.innerHTML=`<h3>Your system</h3><p class="sysw">${k?`Approved files go to <b>${esc(SYS[k].name)}</b>${c.auto?', automatically':''}.`:'Approved files stay here for now. Connect your CRM or HR system and each approved person is added to it.'}</p>${st}
-  <div class="acts"><button type="button" id="sysSet">${k?'Change':'Connect your system'}</button>${k&&f.approved?`<button type="button" id="sysSend">${s&&s.st!=='fail'?'Send again':'Send now'}</button>`:''}<button type="button" id="sysView">See what gets sent</button></div>`;
+  <div class="acts"><button type="button" id="sysSet">${k?'Change':'Connect your system'}</button>${k&&f.approved?`<button type="button" id="sysSend">${s&&s.st!=='fail'?'Send again':'Send now'}</button>`:''}<button type="button" id="sysView">See what gets sent</button></div>
+  <div class="hdlbox"><p><b>Use Oracle HCM?</b> ${f.approved?f.hdl?`${esc(f.name||'This person')} went into an Oracle import file at ${esc(f.hdl.at)}.`:`Download a file your HR team uploads to Oracle themselves. No access to Oracle needed.`:'Once approved, download a file your HR team uploads to Oracle themselves. No access to Oracle needed.'}</p><button type="button" id="hdlOpen"${f.approved?'':' disabled'}>Oracle import file</button></div>`;
 }
 // settings dialog
 function sysFields(){
@@ -1876,6 +1914,80 @@ $('#ready').addEventListener('click',e=>{
   if(e.target.closest('#sysSet'))openSys();
   else if(e.target.closest('#sysView'))openRec();
   else if(e.target.closest('#sysSend'))syncFile(cur());
+  else if(e.target.closest('#hdlOpen'))openHdl(true);
+});
+
+// ---------- Oracle HCM Data Loader import file (no access to Oracle needed) ----------
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zipOne(name,text){
+  const enc=new TextEncoder(),data=enc.encode(text),fn=enc.encode(name),crc=crc32(data),d=new Date();
+  const tm=((d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1))&0xFFFF,dt=(((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate())&0xFFFF;
+  const lh=new DataView(new ArrayBuffer(30)),ch=new DataView(new ArrayBuffer(46)),end=new DataView(new ArrayBuffer(22));
+  [[0,0x04034b50,4],[4,20,2],[6,0x0800,2],[8,0,2],[10,tm,2],[12,dt,2],[14,crc,4],[18,data.length,4],[22,data.length,4],[26,fn.length,2],[28,0,2]].forEach(([o,v,s])=>s===4?lh.setUint32(o,v,true):lh.setUint16(o,v,true));
+  [[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x0800,2],[10,0,2],[12,tm,2],[14,dt,2],[16,crc,4],[20,data.length,4],[24,data.length,4],[28,fn.length,2],[30,0,2],[32,0,2],[34,0,2],[36,0,2],[38,0,4],[42,0,4]].forEach(([o,v,s])=>s===4?ch.setUint32(o,v,true):ch.setUint16(o,v,true));
+  [[0,0x06054b50,4],[4,0,2],[6,0,2],[8,1,2],[10,1,2],[12,46+fn.length,4],[16,30+fn.length+data.length,4],[20,0,2]].forEach(([o,v,s])=>s===4?end.setUint32(o,v,true):end.setUint16(o,v,true));
+  return new Blob([lh,fn,data,ch,fn,end],{type:'application/zip'});
+}
+const hdlD=s=>(s||'').replace(/-/g,'/');
+const hdlV=v=>String(v??'').replace(/[|\r\n]+/g,' ').trim();
+const hdlKey=f=>'SR'+String(f.id||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();
+function hdlText(list,c){
+  const own=(c.sso||'STARTREADY').toUpperCase().replace(/[^A-Z0-9_]/g,'')||'STARTREADY',pend=c.hdlMode!=='hire',today=iso(new Date());
+  const B={};const add=(comp,head,row)=>{(B[comp]||(B[comp]={head,rows:[]})).rows.push(row.map(hdlV))};
+  list.forEach(f=>{
+    const rec=hireRecord(f),P1=rec.person,J=rec.job,id=hdlKey(f),start=J.startDate||today;
+    const eff=pend&&start>today?today:start,E=hdlD(eff),S1=hdlD(start),le=c.le||J.employer,bu=c.bu||J.employer,name=(J.title||'New hire').slice(0,80);
+    add('Worker',['SourceSystemOwner','SourceSystemId','EffectiveStartDate','StartDate','DateOfBirth','ActionCode'],[own,id,E,E,hdlD(P1.dateOfBirth),pend?'ADD_PEN_WKR':'HIRE']);
+    add('PersonName',['SourceSystemOwner','SourceSystemId','PersonId(SourceSystemId)','EffectiveStartDate','NameType','LegislationCode','LastName','FirstName','MiddleNames'],[own,id+'_NME',id,E,'GLOBAL','US',P1.lastName,P1.firstName,P1.middleInitial]);
+    if(P1.email)add('PersonEmail',['SourceSystemOwner','SourceSystemId','PersonId(SourceSystemId)','DateFrom','EmailType','EmailAddress','PrimaryFlag'],[own,id+'_EML',id,E,'H1',P1.email,'Y']);
+    const ph=splitPhone(P1.phone);
+    if(ph)add('PersonPhone',['SourceSystemOwner','SourceSystemId','PersonId(SourceSystemId)','DateFrom','PhoneType','LegislationCode','CountryCodeNumber','AreaCode','PhoneNumber','PrimaryFlag'],[own,id+'_PHN',id,E,'H1','US','1',ph.AreaCode,ph.PhoneNumber,'Y']);
+    if(P1.address.line1)add('PersonAddress',['SourceSystemOwner','SourceSystemId','PersonId(SourceSystemId)','EffectiveStartDate','AddressType','AddressLine1','AddressLine2','TownOrCity','Region2','PostalCode','Country','PrimaryFlag'],[own,id+'_ADR',id,E,'HOME',P1.address.line1,P1.address.apt?'Apt '+P1.address.apt.replace(/^apt\.?\s*/i,''):'',P1.address.city,P1.address.state,P1.address.zip,'US','Y']);
+    add('WorkRelationship',['SourceSystemOwner','SourceSystemId','PersonId(SourceSystemId)','LegalEmployerName','DateStart','WorkerType','PrimaryFlag'],[own,id+'_POS',id,le,E,pend?'P':'E','Y']);
+    const tail=pend?['ProjectedStartDate','ProposedUserPersonType']:[],tailV=pend?[S1,'Employee']:[];
+    add('WorkTerms',['SourceSystemOwner','SourceSystemId','PeriodOfServiceId(SourceSystemId)','ActionCode','EffectiveStartDate','EffectiveSequence','EffectiveLatestChange','AssignmentName','AssignmentNumber','PrimaryWorkTermsFlag',...tail],[own,id+'_TRM',id+'_POS',pend?'ADD_PEN_WKR':'HIRE',E,'1','Y','ET-'+id,'ET-'+id,'Y',...tailV]);
+    add('Assignment',['SourceSystemOwner','SourceSystemId','ActionCode','EffectiveStartDate','EffectiveSequence','EffectiveLatestChange','WorkTermsAssignmentId(SourceSystemId)','AssignmentName','AssignmentNumber','AssignmentStatusTypeCode','PersonTypeCode','BusinessUnitShortCode','PrimaryAssignmentFlag',...tail],[own,id+'_ASG',pend?'ADD_PEN_WKR':'HIRE',E,'1','Y',id+'_TRM',name,'E-'+id,'ACTIVE_PROCESS',pend?'Pending Worker':'Employee',bu,'Y',...tailV]);
+  });
+  const L=[`COMMENT Made by StartReady on ${today} for ${list.length} approved ${list.length===1?'person':'people'}, loaded as ${pend?'pending workers':'new hires'}.`];
+  ['Worker','PersonName','PersonEmail','PersonPhone','PersonAddress','WorkRelationship','WorkTerms','Assignment'].forEach(k=>{if(!B[k])return;L.push(`METADATA|${k}|${B[k].head.join('|')}`);B[k].rows.forEach(r=>L.push(`MERGE|${k}|${r.join('|')}`))});
+  return L.join('\n')+'\n';
+}
+let HD={sel:new Set()};
+const approvedFiles=()=>S.files.filter(f=>f.approved&&!evaluate(f).block);
+function openHdl(onlyCur){
+  const c=sysCfg(),ap=approvedFiles(),f=cur();
+  HD.sel=new Set(onlyCur&&f.approved?[f.id]:ap.filter(x=>!x.hdl).map(x=>x.id));
+  if(!HD.sel.size&&f.approved)HD.sel.add(f.id);
+  $('#hdLe').value=c.le||'';$('#hdBu').value=c.bu||'';$('#hdOwn').value=c.sso||'STARTREADY';
+  document.querySelectorAll('#hdlDlg [name=hdMode]').forEach(r=>r.checked=r.value===(c.hdlMode==='hire'?'hire':'pend'));
+  $('#hdNote').textContent='';renderHdl();const d=$('#hdlDlg');if(!d.open)d.showModal();
+}
+function hdlCfg(){return {...sysCfg(),le:$('#hdLe').value.trim(),bu:$('#hdBu').value.trim(),sso:$('#hdOwn').value.trim(),hdlMode:document.querySelector('#hdlDlg [name=hdMode]:checked')?.value==='hire'?'hire':'pend'}}
+function renderHdl(){
+  const ap=approvedFiles(),waiting=S.files.length-ap.length,c=hdlCfg();
+  $('#hdPeople').innerHTML=ap.length?ap.map(f=>`<label class="chkrow"><input type="checkbox" data-hf="${esc(f.id)}"${HD.sel.has(f.id)?' checked':''}> <span><b>${esc(f.name||'Unnamed')}</b> · ${esc(tmplOf(f).name)} · starts ${esc(F(f.start))}${f.hdl?` <small>Already in a file from ${esc(f.hdl.at)}</small>`:''}</span></label>`).join(''):'<p class="small">No approved files yet. Approve a file on the dashboard, then come back here.</p>';
+  $('#hdWait').textContent=waiting?`${plural(waiting,'file')} not approved yet ${waiting===1?"isn't":"aren't"} listed.`:'';
+  const list=ap.filter(f=>HD.sel.has(f.id));
+  $('#hdMiss').textContent=!c.le||!c.bu?'Type your legal employer and business unit exactly as they appear in Oracle. Until then the file uses the employer name from the checklist.':'';
+  $('#hdPrev').textContent=list.length?hdlText(list,c):'Pick at least one person above.';
+  $('#hdDown').disabled=!list.length;$('#hdCopy').disabled=!list.length;
+  $('#hdDown').textContent=list.length>1?`Download file for ${list.length} people`:'Download file';
+}
+const hdlSave=()=>{const c=hdlCfg(),s=sysCfg();s.le=c.le;s.bu=c.bu;s.sso=c.sso;s.hdlMode=c.hdlMode;save()};
+$('#hdlDlg').addEventListener('input',e=>{if(e.target.dataset.hf){e.target.checked?HD.sel.add(e.target.dataset.hf):HD.sel.delete(e.target.dataset.hf)}renderHdl()});
+$('#hdlDlg').addEventListener('change',()=>renderHdl());
+$('#hdlAll').addEventListener('click',()=>openHdl(false));
+$('#hdClose').addEventListener('click',()=>{hdlSave();$('#hdlDlg').close()});
+$('#hdCopy').addEventListener('click',e=>{hdlSave();copyText($('#hdPrev').textContent,e.currentTarget,'Copy file text')});
+$('#hdDown').addEventListener('click',()=>{
+  hdlSave();const c=hdlCfg(),list=approvedFiles().filter(f=>HD.sel.has(f.id));if(!list.length)return;
+  const stamp=new Date(),nm=`StartReady-Worker-${iso(stamp).replace(/-/g,'')}-${String(stamp.getHours()).padStart(2,'0')}${String(stamp.getMinutes()).padStart(2,'0')}.zip`;
+  if(inClaude()){$('#hdNote').textContent='Downloads are blocked in this preview. On the live site this saves '+nm+'. You can copy the file text instead.';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(zipOne('Worker.dat',hdlText(list,c)));a.download=nm;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);
+  const t=now();list.forEach(f=>{f.hdl={at:t,file:nm};f.log=[{t,text:'Added to an Oracle import file'},...(f.log||[])].slice(0,20)});
+  save();renderHdl();renderSync();
+  $('#hdNote').textContent=`Saved ${nm} with ${(list.length===1?'1 person':list.length+' people')}. Upload it in Oracle with the steps below.`;
 });
 
 // ---------- checklist builder ----------
