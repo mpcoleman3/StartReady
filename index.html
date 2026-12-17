@@ -143,7 +143,7 @@ label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bott
     <li><b>Text the new hire a link</b><p>They open their own checklist on their phone. No app to download, no account to create.</p></li>
     <li><b>They send one item at a time</b><p>Each item says exactly what's needed, like "dated Dec 6 or later." They snap a photo and fill in a few details. Tax and HR forms like the W-4, I-9 and direct deposit are filled out and signed right on the phone.</p></li>
     <li><b>Every entry is checked instantly</b><p>Dates, expirations, states, names and counts are checked as they type, so nothing wrong gets sent.</p></li>
-    <li><b>You review and approve</b><p>Your dashboard shows who's ready, what's blocking, and drafts the follow-up text for anything missing.</p></li>
+    <li><b>You review and approve</b><p>Your dashboard shows who's ready, what's blocking, and drafts the follow-up text for anything missing. Once a person approves, the new hire's record can go straight into your CRM or HR system.</p></li>
   </ol>
 </section>
 
@@ -316,6 +316,7 @@ tr.on td{background:var(--card)}
           <textarea id="msg" readonly></textarea>
           <div class="acts"><button type="button" id="sendFile">Send by text or email</button><button type="button" id="copy">Copy message</button><button type="button" class="pri" id="approve">Approve file</button></div>
           <p class="speed" id="apNote"></p>
+          <div class="sync" id="sync"></div>
         </aside>
       </div>
       <h3 style="font-size:clamp(24px,3vw,30px);margin-top:36px">All open files</h3>
@@ -426,6 +427,30 @@ fieldset.fopts[aria-invalid=true] label{border-color:#d4145a}
 .fdone{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0 0;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 7%,var(--card));font-size:14px}
 .fdone button{min-height:40px}
 .doc .fdone{grid-column:1/-1}
+
+/* sending approved files to the customer's system */
+#ready .sync{margin-top:20px;padding-top:16px;border-top:1.5px solid rgba(223,241,247,.25)}
+#ready .sync h3{margin-top:0}
+.sysw{margin:0;font-size:16px;line-height:1.45}
+.syst{margin:10px 0 0;font-size:15px;line-height:1.45;color:#b9d6df}
+.syst.sent b{color:#3ddc97}.syst.fail b{color:#ff8fb6}.syst.ready b{color:#ffb547}
+.dlg{border:0;border-radius:18px;padding:0;width:min(640px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--card);color:var(--ink);box-shadow:0 40px 80px -30px rgba(6,34,46,.7)}
+.dlg::backdrop{background:rgba(6,34,46,.6)}
+.dlgin{padding:20px clamp(16px,4vw,26px) 24px}
+.dlg .lbl{margin:0;font-size:13px;font-weight:600;color:var(--mute)}
+.dlg .sdhead h2{margin-top:2px}
+.dlg .sdgrid{margin-top:12px}
+.dlg .acts{margin-top:14px}
+.sysopts{border:0;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.sysopts legend{font-size:14px;font-weight:600;color:var(--mute);padding:0;margin-bottom:8px}
+.sysopts label{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer;margin:0;color:var(--ink)}
+.sysopts label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sysopts input{width:20px;height:20px;min-height:20px;margin:2px 0 0;flex:none;accent-color:var(--pink)}
+.sysopts b{display:block;font-size:16px}.sysopts small{display:block;font-size:14px;color:var(--mute);line-height:1.4;margin-top:2px;font-weight:400}
+.chkrow{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:12px;font-size:16px;font-weight:500;color:var(--ink)}
+.chkrow input{width:22px;height:22px;min-height:22px;flex:none;margin:0}
+.rcbody h4{margin:18px 0 6px;font:600 15px/1.35 Inter,sans-serif;overflow-wrap:anywhere}
+.rcbody pre{margin:0;background:color-mix(in srgb,var(--ink) 7%,var(--card));border:1.5px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;max-height:340px;white-space:pre;color:var(--ink)}
 /* the signed form, laid out like the official one */
 #formDlg{border:0;border-radius:18px;padding:0;width:min(860px,calc(100vw - 20px));max-height:calc(100dvh - 20px);background:var(--card);color:var(--ink);box-shadow:0 40px 80px -30px rgba(6,34,46,.7)}
 #formDlg::backdrop{background:rgba(6,34,46,.6)}
@@ -866,6 +891,37 @@ body.invite>*:not(#invite):not(dialog){display:none!important}
     <p style="margin-top:20px"><button type="button" class="pri" id="invHome">Go to StartReady</button></p>
   </div>
 </section>
+<dialog id="sysDlg" class="dlg" aria-labelledby="syTitle">
+  <div class="dlgin">
+    <div class="sdhead"><div><p class="lbl">After approval</p><h2 id="syTitle">Send approved files to your system</h2></div><button type="button" class="x" id="syClose" aria-label="Close">×</button></div>
+    <p class="small">When a reviewer approves a file, the new hire's details, checklist and signed forms go to the system you keep your people in. Nothing is sent before a person approves.</p>
+    <fieldset class="sysopts"><legend>Where should approved files go?</legend>
+      <label data-sys="webhook"><input type="radio" name="syKind" value="webhook"><span><b>Zapier, Make or Power Automate</b><small></small></span></label>
+      <label data-sys="oracle"><input type="radio" name="syKind" value="oracle"><span><b>Oracle Fusion Cloud HCM</b><small></small></span></label>
+      <label data-sys="netsuite"><input type="radio" name="syKind" value="netsuite"><span><b>Oracle NetSuite</b><small></small></span></label>
+      <label data-sys="bullhorn"><input type="radio" name="syKind" value="bullhorn"><span><b>Bullhorn</b><small></small></span></label>
+      <label data-sys=""><input type="radio" name="syKind" value=""><span><b>Not connected</b><small></small></span></label>
+    </fieldset>
+    <div id="syWebhook" class="sdf"><label for="syUrl">Webhook address</label><input id="syUrl" type="url" inputmode="url" placeholder="https://hooks.zapier.com/hooks/catch/…" autocomplete="off" spellcheck="false"><div class="acts"><button type="button" id="syTestBtn">Send a test record</button></div><p class="small" id="syTest" aria-live="polite"></p></div>
+    <div id="syOracle" class="sdgrid"><div class="full"><label for="syHost">Oracle server address</label><input id="syHost" type="url" placeholder="https://yourcompany.fa.us2.oraclecloud.com" autocomplete="off" spellcheck="false"></div><div><label for="syLe">Legal employer name</label><input id="syLe" autocomplete="off"></div><div><label for="syBu">Business unit</label><input id="syBu" autocomplete="off"></div></div>
+    <div id="syNetsuite" class="sdgrid"><div><label for="syAcct">NetSuite account ID</label><input id="syAcct" placeholder="1234567" autocomplete="off"></div><div><label for="sySub">Subsidiary ID</label><input id="sySub" placeholder="1" inputmode="numeric" autocomplete="off"></div></div>
+    <div id="syBullhorn" class="sdf"><label for="syBh">Bullhorn REST address</label><input id="syBh" type="url" placeholder="https://rest42.bullhornstaffing.com/rest-services/abc1" autocomplete="off" spellcheck="false"></div>
+    <p class="sdwarn" id="syServer">This system needs a sign-in key. A key can't be kept safely inside a web page, so a small server (or Oracle Integration Cloud for Oracle) holds it and makes the calls. Until that's set up, every approval prepares the record and the exact calls, ready to go.</p>
+    <label class="chkrow" id="syAutoRow"><input type="checkbox" id="syAuto"> Send automatically the moment a file is approved</label>
+    <p class="small" id="syPrev">This preview inside Claude can't send to other websites. Sending works on the live site.</p>
+    <p class="err" id="syErr" role="alert"></p>
+    <div class="acts"><button type="button" class="pri" id="sySave">Save</button><button type="button" id="syCancel">Cancel</button></div>
+  </div>
+</dialog>
+<dialog id="recDlg" class="dlg" aria-labelledby="rcTitle">
+  <div class="dlgin">
+    <div class="sdhead"><div><p class="lbl">Approved record</p><h2 id="rcTitle">The approved record</h2></div><button type="button" class="x" id="rcClose" aria-label="Close">×</button></div>
+    <p class="small" id="rcIntro"></p>
+    <div class="acts"><button type="button" id="rcCopy">Copy record</button><button type="button" id="rcDown">Download as a file</button></div>
+    <p class="small" id="rcNote" aria-live="polite"></p>
+    <div id="rcBody" class="rcbody"></div>
+  </div>
+</dialog>
 <dialog id="formDlg" aria-labelledby="fdTitle">
   <div class="fdbar"><h2 id="fdTitle">Signed form</h2><div class="fdacts"><button type="button" class="pri" id="fdPrint">Print or save as PDF</button><button type="button" class="x" id="fdClose" aria-label="Close">×</button></div></div>
   <p class="small fdnote" id="fdNote"></p>
@@ -1128,6 +1184,7 @@ function renderReady(r,f){
   const ap=$('#approve');ap.disabled=!ok||!!f.approved||!r.rows.length;
   ap.textContent=f.approved?'Approved':r.warn?`Approve with ${plural(r.warn,'warning')}`:'Approve file';
   $('#apNote').textContent=f.approved?`Approved by reviewer at ${f.approved}.`:ok?'A person signs off on every file before it goes out.':'Approval opens once nothing is blocking.';
+  renderSync();
 }
 function renderChips(all){$('#chips').innerHTML=S.files.map((f,i)=>`<button type="button" data-f="${i}" aria-pressed="${i===S.cur}"><span class="dot ${statusOf(f,all[i])[0]}"></span>${esc(f.name||'Unnamed')}</button>`).join('')+'<button type="button" id="newFile">New file</button>'}
 function renderKPIs(all){
@@ -1689,6 +1746,138 @@ function seedForm(type,name,t,daysAgo,extra){
   return {k:FM.k,v:vals,s:{n:FM.nameOf(v).replace(/\s+/g,' ').trim(),at:at.toISOString(),p:''}};
 }
 
+// ---------- send approved files to the customer's own system ----------
+const SYS={
+  webhook:{name:'Zapier, Make or Power Automate',short:'your webhook',live:true,blurb:'Works now. Paste the webhook address from Zapier, Make, Power Automate or n8n. From there you can add the person to almost any CRM, HR or payroll system.'},
+  oracle:{name:'Oracle Fusion Cloud HCM',short:'Oracle HCM',blurb:'Creates the person as a pending worker, then files each document on their record.'},
+  netsuite:{name:'Oracle NetSuite',short:'NetSuite',blurb:'Creates an employee record with the job title and hire date.'},
+  bullhorn:{name:'Bullhorn',short:'Bullhorn',blurb:'Creates or updates the candidate and attaches the signed forms.'}
+};
+const sysCfg=()=>S.sys||(S.sys={kind:'',url:'',host:'',le:'',bu:'',acct:'',sub:'',bh:'',auto:true});
+const inClaude=()=>!/^https?:$/.test(location.protocol)||/claude/.test(location.hostname);
+const hookOk=u=>/^https:\/\/\S+\.\S+/.test(u||'')||/^http:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?\//.test(u||'');
+function hireRecord(f){
+  const r=evaluate(f),t=r.t,forms=f.docs.filter(d=>d.form&&FORMS_K[d.form.k]);
+  const order=['i9','w4','bg','w9','dd','ec','hb'],byK=k=>forms.find(d=>d.form.k===k);
+  const pick=(...keys)=>{for(const k of order){const d=byK(k);if(!d)continue;for(const key of keys){const v=d.form.v[key];if(v)return String(v)}}return ''};
+  const nm=splitName(f.name),to=f.inv&&f.inv.to||'';
+  const person={firstName:pick('first')||nm.first,middleInitial:pick('mi'),lastName:pick('last')||nm.last,dateOfBirth:pick('dob'),
+    email:pick('em')||(isEmail(to)?to:''),phone:pick('ph','eph')||(!isEmail(to)?to:''),
+    address:{line1:pick('addr'),apt:pick('apt'),city:pick('city'),state:pick('st'),zip:pick('zip')}};
+  const fl=d=>{const FM=FORMS_K[d.form.k],out={};FM.secs.flatMap(s=>s.f).forEach(fd=>{const v=d.form.v[fd.id];if(v==null||v===''||fd.type==='note')return;out[cleanLbl(fd.label)||fd.id]=fd.type==='radio'||fd.type==='select'?((fd.opts.find(o=>o[0]===v)||[])[1]||v):v});return out};
+  return {event:'onboarding.approved',source:'StartReady',
+    approval:{approved:!!f.approved,approvedAt:f.approvedAt||'',by:'Reviewer'},
+    person,
+    job:{title:t.name||'',employer:t.org||'',state:t.state||'',startDate:f.start||'',period:t.period||''},
+    checklist:r.rows.map(x=>({item:x.q.title,status:x.st==='o'?'ok':x.st==='w'?'ok, with a note':'missing',note:x.st==='o'?'':cText(x.msg)})),
+    documents:f.docs.map(d=>({type:d.type,name:d.name,number:d.number,state:d.state,issued:d.issued,expires:d.expires,from:d.src==='phone'?'new hire phone':'team',...(d.form?{signedForm:FORMS_K[d.form.k]?FORMS_K[d.form.k].short:'',signedBy:d.form.s&&d.form.s.n||'',signedAt:d.form.s&&d.form.s.at||''}:{})})),
+    forms:forms.map(d=>({form:FORMS_K[d.form.k].short,signedBy:d.form.s.n,signedAt:d.form.s.at,fields:fl(d)})),
+    note:'Social Security and bank numbers are only the last 4 digits in this demo.'};
+}
+const splitPhone=p=>{const d=digits(p).replace(/^1(?=\d{10}$)/,'');return d.length===10?{AreaCode:d.slice(0,3),PhoneNumber:d.slice(3)}:null};
+function sysCalls(rec,c){
+  const P1=rec.person,J=rec.job,code=s=>s.toUpperCase().replace(/[^A-Z0-9]+/g,'_').slice(0,40);
+  if(c.kind==='oracle'){
+    const host=(c.host||'https://yourcompany.fa.us2.oraclecloud.com').replace(/\/+$/,''),ph=splitPhone(P1.phone);
+    const worker={...(P1.dateOfBirth?{DateOfBirth:P1.dateOfBirth}:{}),names:[{LegislationCode:'US',FirstName:P1.firstName,LastName:P1.lastName,...(P1.middleInitial?{MiddleNames:P1.middleInitial}:{})}],
+      ...(P1.email?{emails:[{EmailType:'H1',EmailAddress:P1.email,PrimaryFlag:true}]}:{}),
+      ...(ph?{phones:[{PhoneType:'H1',LegislationCode:'US',CountryCodeNumber:'1',...ph,PrimaryFlag:true}]}:{}),
+      ...(P1.address.line1?{addresses:[{AddressType:'HOME',AddressLine1:P1.address.line1,...(P1.address.apt?{AddressLine2:'Apt '+P1.address.apt.replace(/^apt\.?\s*/i,'')}:{}),TownOrCity:P1.address.city,Region2:P1.address.state,PostalCode:P1.address.zip,Country:'US',PrimaryFlag:true}]}:{}),
+      workRelationships:[{LegalEmployerName:c.le||J.employer,WorkerType:'P',assignments:[{BusinessUnitName:c.bu||'Your business unit',ActionCode:'ADD_PEN_WKR',ProposedUserPersonType:'Employee',ProjectedStartDate:J.startDate,AssignmentName:J.title}]}]};
+    return [{h:'1. Create the person as a pending worker',m:'POST',u:host+'/hcmRestApi/resources/11.13.18.05/workers',hd:{'REST-Framework-Version':'4','Content-Type':'application/vnd.oracle.adf.resourceitem+json'},b:worker},
+      ...rec.documents.map((d,i)=>({h:`${i+2}. File “${d.type}” on their record`,m:'POST',u:host+'/hcmRestApi/resources/11.13.18.05/documentRecords',hd:{'REST-Framework-Version':'4','Content-Type':'application/json'},b:{PersonNumber:'(person number from step 1)',DocumentType:d.type,DocumentName:d.type+(d.signedForm?' (signed)':''),DocumentCode:code(d.type)+'_'+(d.issued||J.startDate||'').replace(/-/g,'')}}))];
+  }
+  if(c.kind==='netsuite'){
+    const acct=(c.acct||'1234567').toLowerCase().replace(/_/g,'-');
+    return [{h:'1. Create the employee',m:'POST',u:`https://${acct}.suitetalk.api.netsuite.com/services/rest/record/v1/employee`,hd:{'Content-Type':'application/json'},b:{firstName:P1.firstName,lastName:P1.lastName,...(P1.email?{email:P1.email}:{}),...(P1.phone?{phone:P1.phone}:{}),subsidiary:{id:c.sub||'1'},title:J.title,hireDate:J.startDate}}];
+  }
+  if(c.kind==='bullhorn'){
+    const base=(c.bh||'https://rest{n}.bullhornstaffing.com/rest-services/{corpToken}').replace(/\/+$/,'');
+    return [{h:'1. Create the candidate (or update the one you already have)',m:'PUT',u:base+'/entity/Candidate',hd:{'Content-Type':'application/json'},b:{firstName:P1.firstName,lastName:P1.lastName,name:`${P1.firstName} ${P1.lastName}`.trim(),...(P1.email?{email:P1.email}:{}),...(P1.phone?{phone:P1.phone}:{}),...(P1.address.line1?{address:{address1:P1.address.line1,address2:P1.address.apt,city:P1.address.city,state:P1.address.state,zip:P1.address.zip}}:{})}},
+      ...rec.forms.map((x,i)=>({h:`${i+2}. Attach the signed ${x.form}`,m:'PUT',u:base+'/file/Candidate/{candidateId}/raw',hd:{'Content-Type':'application/pdf'},b:`(the signed ${x.form} as a PDF)`}))];
+  }
+  return [];
+}
+const callTxt=x=>`${x.m} ${x.u}\n${Object.entries(x.hd).map(([k,v])=>k+': '+v).join('\n')}\n\n${typeof x.b==='string'?x.b:JSON.stringify(x.b,null,2)}`;
+async function sendHook(url,rec){
+  const P1=rec.person,J=rec.job;
+  const body=new URLSearchParams({event:rec.event,first_name:P1.firstName,last_name:P1.lastName,email:P1.email,phone:P1.phone,job_title:J.title,employer:J.employer,start_date:J.startDate,approved_at:rec.approval.approvedAt,documents:String(rec.documents.length),record:JSON.stringify(rec)});
+  if(inClaude())return {ok:false,msg:"This preview inside Claude blocks sending to other websites. It works on the live site."};
+  try{const res=await fetch(url,{method:'POST',body});return res.ok?{ok:true,msg:`Delivered. Your webhook answered ${res.status} OK.`}:{ok:false,msg:`Your webhook answered ${res.status}. Check the address and try again.`}}
+  catch(e){return {ok:false,msg:"Couldn't confirm it arrived. The address may be wrong, or the service doesn't answer web pages. Check its history to see if the record came in."}}
+}
+async function syncFile(f){
+  const c=sysCfg();if(!c.kind)return;
+  const rec=hireRecord(f),k=c.kind;
+  if(k==='webhook'){
+    if(!hookOk(c.url)){f.sync={st:'fail',at:now(),to:k,msg:'Add your webhook address first.'};renderSync();return}
+    f.sync={st:'sending',at:now(),to:k,msg:'Sending…'};renderSync();
+    const res=await sendHook(c.url,rec);
+    f.sync={st:res.ok?'sent':'fail',at:now(),to:k,msg:res.msg};
+  }else f.sync={st:'ready',at:now(),to:k,msg:`The record and the ${SYS[k].short} calls are ready. They go out once a server holds your ${SYS[k].short} sign-in key.`};
+  f.log=[{t:f.sync.at,text:f.sync.st==='sent'?`Sent to ${SYS[k].short}`:f.sync.st==='ready'?`Record prepared for ${SYS[k].short}`:`Couldn't send to ${SYS[k].short}`},...(f.log||[])].slice(0,20);
+  save();renderSync();
+}
+function renderSync(){
+  const el=$('#sync');if(!el)return;
+  const f=cur(),c=sysCfg(),k=c.kind,s=f.sync&&f.sync.to===k?f.sync:null;
+  const st=!k?'':s?`<p class="syst ${s.st}"><b>${s.st==='sent'?'Sent':s.st==='ready'?'Prepared':s.st==='sending'?'Sending':'Not sent'}${s.st==='sending'?'':' at '+esc(s.at)}.</b> ${esc(s.msg)}</p>`:`<p class="syst">${f.approved?'Not sent yet.':c.auto?'Sends the moment this file is approved.':'Approve the file, then send it.'}</p>`;
+  el.innerHTML=`<h3>Your system</h3><p class="sysw">${k?`Approved files go to <b>${esc(SYS[k].name)}</b>${c.auto?', automatically':''}.`:'Approved files stay here for now. Connect your CRM or HR system and each approved person is added to it.'}</p>${st}
+  <div class="acts"><button type="button" id="sysSet">${k?'Change':'Connect your system'}</button>${k&&f.approved?`<button type="button" id="sysSend">${s&&s.st!=='fail'?'Send again':'Send now'}</button>`:''}<button type="button" id="sysView">See what gets sent</button></div>`;
+}
+// settings dialog
+function sysFields(){
+  const c=SD2;const k=c.kind;
+  $('#syWebhook').hidden=k!=='webhook';$('#syOracle').hidden=k!=='oracle';$('#syNetsuite').hidden=k!=='netsuite';$('#syBullhorn').hidden=k!=='bullhorn';
+  $('#syServer').hidden=!k||k==='webhook';$('#syAutoRow').hidden=!k;
+  document.querySelectorAll('#sysDlg [data-sys]').forEach(l=>l.querySelector('small').textContent=SYS[l.dataset.sys]?SYS[l.dataset.sys].blurb:'Nothing is sent. You can still see and download each approved record.');
+}
+let SD2=null;
+function openSys(){
+  SD2={...sysCfg()};const d=$('#sysDlg');
+  document.querySelectorAll('#sysDlg [name=syKind]').forEach(r=>r.checked=r.value===SD2.kind);
+  $('#syUrl').value=SD2.url;$('#syHost').value=SD2.host;$('#syLe').value=SD2.le;$('#syBu').value=SD2.bu;$('#syAcct').value=SD2.acct;$('#sySub').value=SD2.sub;$('#syBh').value=SD2.bh;$('#syAuto').checked=SD2.auto!==false;
+  $('#syTest').textContent='';$('#syErr').textContent='';$('#syPrev').hidden=!inClaude();
+  sysFields();if(!d.open)d.showModal();
+}
+function readSys(){SD2.url=$('#syUrl').value.trim();SD2.host=$('#syHost').value.trim();SD2.le=$('#syLe').value.trim();SD2.bu=$('#syBu').value.trim();SD2.acct=$('#syAcct').value.trim();SD2.sub=$('#sySub').value.trim();SD2.bh=$('#syBh').value.trim();SD2.auto=$('#syAuto').checked}
+$('#sysDlg').addEventListener('change',e=>{if(e.target.name==='syKind'){SD2.kind=e.target.value;sysFields()}});
+$('#syCancel').addEventListener('click',()=>$('#sysDlg').close());$('#syClose').addEventListener('click',()=>$('#sysDlg').close());
+$('#sySave').addEventListener('click',()=>{
+  readSys();
+  if(SD2.kind==='webhook'&&!hookOk(SD2.url)){$('#syErr').textContent='Paste the full webhook address. It starts with https://';$('#syUrl').focus();return}
+  S.sys={...SD2};save();$('#sysDlg').close();renderSync();
+  flash(S.sys.kind?`Connected to ${SYS[S.sys.kind].name}. Approved files go there${S.sys.auto?' automatically':' when you send them'}.`:'Disconnected. Approved files stay here.');
+});
+$('#syTestBtn').addEventListener('click',async()=>{
+  readSys();const out=$('#syTest');
+  if(!hookOk(SD2.url)){out.textContent='Paste the full webhook address first. It starts with https://';return}
+  out.textContent='Sending a test record…';
+  const res=await sendHook(SD2.url,{...hireRecord(cur()),event:'onboarding.test'});
+  out.textContent=res.msg;
+});
+// record dialog
+function openRec(){
+  const f=cur(),c=sysCfg(),k=c.kind,rec=hireRecord(f),calls=sysCalls(rec,c);
+  $('#rcTitle').textContent=k?`What goes to ${SYS[k].short==='your webhook'?'your webhook':SYS[k].name}`:'The approved record';
+  $('#rcIntro').textContent=!f.approved?`${f.name||'This person'} isn't approved yet. This is what will be sent once they are.`:k==='webhook'?'Sent as form fields your webhook can map, plus the full record in the “record” field.':k?`${SYS[k].name} needs a sign-in key that a web page can't keep safe, so a small server makes these calls with your key.`:'Connect a system to send this automatically, or download it.';
+  const hook=k==='webhook'?`<h4>POST ${esc(c.url||'(your webhook address)')}</h4><p class="small">Fields: event, first_name, last_name, email, phone, job_title, employer, start_date, approved_at, documents, record</p>`:'';
+  $('#rcBody').innerHTML=(calls.length?calls.map(x=>`<h4>${esc(x.h)}</h4><pre>${esc(callTxt(x))}</pre>`).join(''):'')+hook+`<h4>${calls.length?'The full record':'Record'}</h4><pre>${esc(JSON.stringify(rec,null,2))}</pre>`;
+  REC=rec;const d=$('#recDlg');if(!d.open)d.showModal();$('#rcBody').scrollTop=0;
+}
+let REC=null;
+$('#rcClose').addEventListener('click',()=>$('#recDlg').close());
+$('#rcCopy').addEventListener('click',e=>copyText(JSON.stringify(REC,null,2),e.currentTarget,'Copy record'));
+$('#rcDown').addEventListener('click',()=>{
+  if(inClaude()){$('#rcNote').textContent='Downloads are blocked in this preview. They work on the live site.';return}
+  const f=cur(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(REC,null,2)],{type:'application/json'}));a.download=`${(f.name||'new-hire').replace(/[^A-Za-z0-9]+/g,'-')}-record.json`;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+});
+$('#ready').addEventListener('click',e=>{
+  if(e.target.closest('#sysSet'))openSys();
+  else if(e.target.closest('#sysView'))openRec();
+  else if(e.target.closest('#sysSend'))syncFile(cur());
+});
+
 // ---------- checklist builder ----------
 let BV={tid:null,last:null,newId:'',lib:[]};
 const bT=()=>S.templates.find(t=>t.id===BV.tid)||S.templates[0];
@@ -2168,7 +2357,7 @@ $('#chips').addEventListener('click',e=>{
   const b=e.target.closest('[data-f]');if(b)openFile(+b.dataset.f);
 });
 $('#pipeBody').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;openFile(+b.dataset.f);$('#cand').scrollIntoView({behavior:'smooth',block:'start'})});
-$('#approve').addEventListener('click',()=>{const f=cur();f.approved=now();refresh();flash(`${f.name||'File'} approved.`)});
+$('#approve').addEventListener('click',()=>{const f=cur(),c=sysCfg(),go=c.kind&&c.auto!==false;f.approved=now();f.approvedAt=new Date().toISOString();refresh();flash(`${f.name||'File'} approved.${go?` Sending it to ${SYS[c.kind].short}.`:''}`);if(go)syncFile(f)});
 $('#copy').addEventListener('click',async()=>{
   const b=$('#copy');
   try{await navigator.clipboard.writeText($('#msg').value);b.textContent='Copied'}catch(e){$('#msg').select();b.textContent='Select and copy above'}
