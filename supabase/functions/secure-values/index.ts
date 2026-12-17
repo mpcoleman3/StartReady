@@ -63,7 +63,12 @@ Deno.serve(async (req: Request) => {
   }
 
   let key: CryptoKey;
-  try { key = await encryptionKey(); } catch { return reply(req, 503, { error: 'The encryption key is not set up yet.' }); }
+  try { key = await encryptionKey(); } catch (e) {
+    const why = e instanceof Error && e.message === 'short-key'
+      ? 'The encryption key is too short. It needs at least 32 characters.'
+      : 'The encryption key is not set up yet. Add the STARTREADY_ENCRYPTION_KEY secret.';
+    return reply(req, 503, { error: why });
+  }
 
   if (body.action === 'store') {
     let org: string, hire: string, actor: string | null = null, actorKind: 'user' | 'new_hire';

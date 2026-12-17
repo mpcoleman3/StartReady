@@ -5,7 +5,8 @@ const enc = new TextEncoder();
 const dec = new TextDecoder();
 
 export async function keyFrom(secret) {
-  if (typeof secret !== 'string' || secret.length < 32) throw new Error('weak-or-missing-key');
+  if (typeof secret !== 'string' || !secret.trim()) throw new Error('missing-key');
+  if (secret.length < 32) throw new Error('short-key');
   const base = await crypto.subtle.importKey('raw', enc.encode(secret), 'HKDF', false, ['deriveKey']);
   return crypto.subtle.deriveKey(
     { name: 'HKDF', hash: 'SHA-256', salt: enc.encode('startready'), info: enc.encode('sensitive-values-v1') },
