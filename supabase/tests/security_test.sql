@@ -138,5 +138,8 @@ select pg_temp.ok('A team can store a file under its company', (select count(*) 
 select set_config('request.jwt.claim.sub', 'bbbbbbbb-0000-0000-0000-000000000002', false);
 select pg_temp.ok('Another company can''t see that file', (select count(*) from storage.objects) = 0);
 select pg_temp.fails('Another company can''t put files under Acme', format('insert into storage.objects (bucket_id, name) values (%L, %L)', 'documents', (select v from ids where k = 'orgA') || '/x/y.jpg'), 'row-level security');
+-- A company can be deleted completely
 reset role;
+delete from public.orgs where id = (select v::uuid from ids where k = 'orgA');
+select pg_temp.ok('A whole company can be deleted, with its files, numbers and log', (select count(*) from public.hires) = 0 and (select count(*) from public.sensitive_values) = 0 and (select count(*) from public.audit_log where org_id = (select v::uuid from ids where k = 'orgA')) = 0);
 \echo 'All security checks passed.'
