@@ -41,19 +41,38 @@ written to the activity log. The key comes from the function's `STARTREADY_ENCRY
 in the Supabase dashboard and never stored in the database or this repo. If that secret is ever lost, the stored
 numbers can't be opened again, so keep a copy somewhere safe, like a password manager.
 
+## Signing in and saving from the site
+
+The site has a **Sign in** button. Visitors who aren't signed in keep using the sample files saved in their own
+browser. After signing in, the dashboard shows that person's company and saves every change to this database
+(checklists, new hire files, documents and signed forms, and connected-system settings for owners and admins).
+Creating an account also creates the company, with the person as its owner and six starter checklists.
+
+- The site loads supabase-js 2.120.1 from jsDelivr, pinned with a checksum, and only when someone signs in or
+  already has a saved sign-in.
+- Email links (confirm your email, reset your password) send people back to `https://mpcoleman3.github.io/StartReady/`,
+  which is set as the Site URL and an allowed redirect in Authentication > URL Configuration.
+- **Email sending:** until a custom SMTP server is added (Authentication > Emails > SMTP Settings), Supabase only
+  sends sign-up and reset emails to people on the Supabase organization's team, and only a few per hour. Anyone
+  else who tries to sign up is told accounts are by invitation for now.
+
 ## Setting it up
 
 Run the files in `migrations/` in order on a new Supabase project, through the Supabase connector or by pasting
-them into the project's SQL Editor. Both are already applied to the live project.
+them into the project's SQL Editor. All of them are already applied to the live project. The two `pg_net` files
+only switched web calls on and off around one live test; a new project can skip them.
 
 Supabase's security checker lists five functions that can be called from the app. That's on purpose, and each one
-checks permission itself: `create_org` and `create_invite` and `revoke_invite` for signed-in team members, and
-`invite_open` and `invite_add_document` for a new hire's link.
+checks permission itself: `create_org`, `create_invite` and `revoke_invite` for signed-in team members, and
+`invite_open` and `invite_add_document` for a new hire's link. (`my_companies` is also callable by signed-in
+people, but it runs with their own permissions, so the checker doesn't list it.)
 
 ## Testing it
 
-`tests/security_test.sql` runs 42 checks, such as "another company can't see Acme's files" and
-"a full Social Security number is refused". To run them on a local Postgres (not Supabase):
+`tests/security_test.sql` runs 46 checks, such as "another company can't see Acme's files" and
+"a full Social Security number is refused". `tests/site_saving_test.sql` runs 19 more on the writes the site makes
+when someone is signed in, such as "a file can't use another company's checklist" and "a reviewer's remove does
+nothing". To run them all on a local Postgres (not Supabase):
 
 ```sh
 PGHOST=localhost PGPORT=5432 PGUSER=postgres sh supabase/tests/run_local.sh
